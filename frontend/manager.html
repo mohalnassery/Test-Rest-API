@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inventory Reserve Manager</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand-mark">IR</div>
+        <div>
+          <p class="eyebrow">Inventory Reserve</p>
+          <h2 class="brand-title">Manager workspace</h2>
+          <p class="brand-copy">Create resources fast, then hand them over to the reservations desk.</p>
+        </div>
+
+        <nav class="sidebar-nav">
+          <a class="nav-link" href="./index.html">
+            <span class="nav-title">Reservations</span>
+            <span class="nav-copy">Lookup, reserve, list, and update inventory usage.</span>
+          </a>
+          <a class="nav-link active" href="./manager.html">
+            <span class="nav-title">Manager</span>
+            <span class="nav-copy">Use `POST /resources` to create new capacity buckets.</span>
+          </a>
+        </nav>
+
+        <p class="sidebar-note">
+          Tip: after creating a resource, use the returned ID on the operations page to manage bookings.
+        </p>
+      </aside>
+
+      <main class="content">
+        <section class="topbar">
+          <div class="topbar-grid">
+            <div class="card-header-stack">
+              <p class="eyebrow">Manager Flow</p>
+              <h1 class="headline">Create new inventory resources and confirm they are ready to reserve.</h1>
+              <p class="lede">
+                This page covers `POST /resources` and immediately shows the API response so managers can confirm the
+                resource ID and available capacity.
+              </p>
+            </div>
+
+            <section class="config-card">
+              <div class="card-header">
+                <div class="card-header-stack">
+                  <p class="eyebrow">Connection</p>
+                  <h2>Shared API base URL</h2>
+                </div>
+                <span class="pill">Sync</span>
+              </div>
+
+              <form class="form-grid" id="api-config-form">
+                <div class="field">
+                  <label for="apiBaseUrl">Base URL</label>
+                  <input id="apiBaseUrl" name="apiBaseUrl" type="url" />
+                </div>
+                <div class="button-row">
+                  <button class="button button-primary" type="submit">Save API URL</button>
+                  <button class="button button-secondary" type="button" id="reset-api-config">Reset default</button>
+                </div>
+              </form>
+              <p class="message" id="api-config-message"></p>
+            </section>
+          </div>
+        </section>
+
+        <section class="manager-grid">
+          <section class="card">
+            <div class="card-header">
+              <div class="card-header-stack">
+                <p class="eyebrow">Create</p>
+                <h2>Create resource</h2>
+              </div>
+              <span class="pill">POST</span>
+            </div>
+
+            <p class="card-copy">
+              Use this form to create a new reservable item such as a cinema screen, room, or event slot.
+            </p>
+
+            <form class="form-grid" id="manager-form">
+              <div class="field">
+                <label for="resourceName">Name</label>
+                <input id="resourceName" name="name" type="text" placeholder="Cinema Screen A" required />
+              </div>
+              <div class="field">
+                <label for="totalCapacity">Total capacity</label>
+                <input id="totalCapacity" name="totalCapacity" type="number" min="1" placeholder="5" required />
+              </div>
+              <div class="button-row">
+                <button class="button button-primary" type="submit">Create resource</button>
+              </div>
+            </form>
+
+            <p class="message" id="manager-message"></p>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div class="card-header-stack">
+                <p class="eyebrow">Latest result</p>
+                <h2>Resource response</h2>
+              </div>
+              <span class="pill">Live</span>
+            </div>
+
+            <div class="result-panel" id="manager-result">
+              <div class="empty-state">Create a resource to see the response details here.</div>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="./manager.js"></script>
+  </body>
+</html>

@@ -1,0 +1,99 @@
+{
+  "info": {
+    "name": "Inventory Reservation API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Create Resource",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Cinema Screen A\",\n  \"total_capacity\": 5\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/resources",
+          "host": ["{{baseUrl}}"],
+          "path": ["resources"]
+        }
+      }
+    },
+    {
+      "name": "Get Resource",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/resources/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["resources", "1"]
+        }
+      }
+    },
+    {
+      "name": "Create Reservation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reserver_name\": \"Ali\",\n  \"quantity\": 3\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/resources/1/reservations",
+          "host": ["{{baseUrl}}"],
+          "path": ["resources", "1", "reservations"]
+        }
+      }
+    },
+    {
+      "name": "List Reservations",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/resources/1/reservations",
+          "host": ["{{baseUrl}}"],
+          "path": ["resources", "1", "reservations"]
+        }
+      }
+    },
+    {
+      "name": "Update Reservation",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"quantity\": 1\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/resources/1/reservations/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["resources", "1", "reservations", "1"]
+        }
+      }
+    }
+  ]
+}

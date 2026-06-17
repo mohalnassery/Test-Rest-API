@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inventory Reserve Operations</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand-mark">IR</div>
+        <div>
+          <p class="eyebrow">Inventory Reserve</p>
+          <h2 class="brand-title">Operations console</h2>
+          <p class="brand-copy">Use every API route from one calm, lightweight workspace.</p>
+        </div>
+
+        <nav class="sidebar-nav">
+          <a class="nav-link active" href="./index.html">
+            <span class="nav-title">Reservations</span>
+            <span class="nav-copy">Lookup resources, create reservations, update quantities.</span>
+          </a>
+          <a class="nav-link" href="./manager.html">
+            <span class="nav-title">Manager</span>
+            <span class="nav-copy">Create new resources and confirm availability instantly.</span>
+          </a>
+        </nav>
+
+        <p class="sidebar-note">
+          Start the API on <strong>localhost:3000</strong>, then open this frontend on
+          <strong>localhost:4173</strong>.
+        </p>
+      </aside>
+
+      <main class="content">
+        <section class="topbar">
+          <div class="topbar-grid">
+            <div class="card-header-stack">
+              <p class="eyebrow">Live API Workspace</p>
+              <h1 class="headline">Track capacity, book reservations, and keep the queue moving.</h1>
+              <p class="lede">
+                This page uses `GET /resources/:id`, `POST /resources/:id/reservations`,
+                `GET /resources/:id/reservations`, and
+                `PUT /resources/:id/reservations/:reservationId`.
+              </p>
+            </div>
+
+            <section class="config-card">
+              <div class="card-header">
+                <div class="card-header-stack">
+                  <p class="eyebrow">Connection</p>
+                  <h2>API base URL</h2>
+                </div>
+                <span class="pill">Config</span>
+              </div>
+
+              <form class="form-grid" id="api-config-form">
+                <div class="field">
+                  <label for="apiBaseUrl">Base URL</label>
+                  <input id="apiBaseUrl" name="apiBaseUrl" type="url" />
+                </div>
+                <div class="button-row">
+                  <button class="button button-primary" type="submit">Save API URL</button>
+                  <button class="button button-secondary" type="button" id="reset-api-config">Reset default</button>
+                </div>
+              </form>
+              <p class="message" id="api-config-message"></p>
+            </section>
+          </div>
+        </section>
+
+        <section class="operations-grid">
+          <div class="stack">
+            <section class="card">
+              <div class="card-header">
+                <div class="card-header-stack">
+                  <p class="eyebrow">Step 1</p>
+                  <h2>Resource details</h2>
+                </div>
+                <span class="pill">GET</span>
+              </div>
+
+              <form class="form-grid" id="resource-form">
+                <div class="field">
+                  <label for="resourceId">Resource ID</label>
+                  <input id="resourceId" name="resourceId" type="number" min="1" placeholder="1" required />
+                </div>
+                <div class="button-row">
+                  <button class="button button-primary" type="submit">Fetch resource</button>
+                  <button class="button button-secondary" type="button" id="refresh-resource">Refresh</button>
+                </div>
+              </form>
+              <p class="message" id="resource-message"></p>
+
+              <div class="result-panel" id="resource-panel">
+                <div class="empty-state">No resource loaded yet.</div>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <div class="card-header-stack">
+                  <p class="eyebrow">Step 2</p>
+                  <h2>Create reservation</h2>
+                </div>
+                <span class="pill">POST</span>
+              </div>
+
+              <form class="form-grid" id="reservation-form">
+                <div class="field">
+                  <label for="reservationResourceId">Resource ID</label>
+                  <input id="reservationResourceId" name="resourceId" type="number" min="1" placeholder="1" required />
+                </div>
+                <div class="field">
+                  <label for="reserverName">Reserver name</label>
+                  <input id="reserverName" name="reserverName" type="text" placeholder="Ali" required />
+                </div>
+                <div class="field">
+                  <label for="reservationQuantity">Quantity</label>
+                  <input id="reservationQuantity" name="quantity" type="number" min="1" placeholder="2" required />
+                </div>
+                <div class="button-row">
+                  <button class="button button-primary" type="submit">Create reservation</button>
+                </div>
+              </form>
+              <p class="message" id="reservation-message"></p>
+            </section>
+          </div>
+
+          <div class="stack">
+            <section class="card">
+              <div class="card-header">
+                <div class="card-header-stack">
+                  <p class="eyebrow">Step 3</p>
+                  <h2>Active reservations</h2>
+                </div>
+                <span class="pill">GET</span>
+              </div>
+
+              <form class="form-grid" id="list-form">
+                <div class="field">
+                  <label for="listResourceId">Resource ID</label>
+                  <input id="listResourceId" name="resourceId" type="number" min="1" placeholder="1" required />
+                </div>
+                <div class="button-row">
+                  <button class="button button-primary" type="submit">Load reservations</button>
+                </div>
+              </form>
+              <p class="message" id="list-message"></p>
+
+              <div class="table-shell">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Name</th>
+                      <th>Quantity</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reservations-table-body">
+                    <tr>
+                      <td colspan="4" class="empty-state">No reservations loaded yet.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="table-note">The list always reflects the current resource ID you request.</p>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <div class="card-header-stack">
+                  <p class="eyebrow">Step 4</p>
+                  <h2>Update reservation</h2>
+                </div>
+                <span class="pill">PUT</span>
+              </div>
+
+              <form class="form-grid" id="update-form">
+                <div class="field">
+                  <label for="updateResourceId">Resource ID</label>
+                  <input id="updateResourceId" name="resourceId" type="number" min="1" placeholder="1" required />
+                </div>
+                <div class="field">
+                  <label for="updateReservationId">Reservation ID</label>
+                  <input id="updateReservationId" name="reservationId" type="number" min="1" placeholder="1" required />
+                </div>
+                <div class="field">
+                  <label for="updateQuantity">Quantity</label>
+                  <input id="updateQuantity" name="quantity" type="number" min="1" placeholder="1" required />
+                </div>
+                <div class="button-row">
+                  <button class="button button-primary" type="submit">Update quantity</button>
+                </div>
+              </form>
+              <p class="message" id="update-message"></p>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

@@ -4,6 +4,11 @@ import sqlite3 from "sqlite3";
 
 const PORT = Number(process.env.PORT || 3000);
 const DB_FILE = process.env.DB_FILE || "inventory.db";
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET,POST,PUT,OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type"
+};
 
 const sqlite = sqlite3.verbose();
 const db = new sqlite.Database(DB_FILE);
@@ -64,7 +69,10 @@ function isPositiveInteger(value) {
 }
 
 function sendJson(response, statusCode, data) {
-  response.writeHead(statusCode, { "Content-Type": "application/json" });
+  response.writeHead(statusCode, {
+    "Content-Type": "application/json",
+    ...CORS_HEADERS
+  });
   response.end(JSON.stringify(data));
 }
 
@@ -213,10 +221,46 @@ async function listReservations(resourceId, response) {
   return sendJson(response, 200, reservations);
 }
 
+async function updateReservation(resourceId, reservationId, request, response) {
+  const body = await readJson(request);
+  const quantity = body.quantity;
+
+  if (!isPositiveInteger(quantity)) {
+    return sendJson(response, 400, { error: "quantity must be a positive integer" });
+  }
+
+  const reservation = await get(
+    "SELECT id, resource_id, quantity FROM reservations WHERE id = ?",
+    [reservationId]
+  );
+
+  if (!reservation) {
+    return sendJson(response, 404, { error: "reservation not found" });
+  }
+
+  await run(
+    "UPDATE reservations SET quantity = ? WHERE id = ?",
+    [quantity, reservationId]
+  );
+
+  const updatedReservation = await get(
+    "SELECT id, resource_id, reserver_name, quantity, status, created_at FROM reservations WHERE id = ?",
+    [reservationId]
+  );
+
+  return sendJson(response, 200, updatedReservation);
+}
+
 const server = http.createServer(async (request, response) => {
   try {
     const url = new URL(request.url, `http://${request.headers.host}`);
     const parts = url.pathname.split("/").filter(Boolean); 
+
+    if (request.method === "OPTIONS") {
+      response.writeHead(204, CORS_HEADERS);
+      response.end();
+      return;
+    }
 
     const isResources = parts[0] === "resources";
     
@@ -250,6 +294,19 @@ const server = http.createServer(async (request, response) => {
         return sendJson(response, 400, { error: "invalid resource id" });
       }
       return await listReservations(resourceId, response);
+    }
+
+    // PUT /resources/:id/reservations/:reservationId
+    if (request.method === "PUT" && parts.length === 4 && isResources && parts[2] === "reservations") {
+      const resourceId = Number(parts[1]);
+      const reservationId = Number(parts[3]);
+      if (Number.isNaN(resourceId)) {
+        return sendJson(response, 400, { error: "invalid resource id" });
+      }
+      if (Number.isNaN(reservationId)) {
+        return sendJson(response, 400, { error: "invalid reservation id" });
+      }
+      return await updateReservation(resourceId, reservationId, request, response);
     }
 
     return sendJson(response, 404, { error: "route not found" });
